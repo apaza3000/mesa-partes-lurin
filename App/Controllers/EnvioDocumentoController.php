@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Controllers\Concerns\AuthorizesRequest;
 use App\Models\Area;
 use App\Models\EntregaModel;
 use App\Support\Catalogos;
@@ -23,6 +24,8 @@ use Src\Core\Session;
  */
 class EnvioDocumentoController extends Controller
 {
+
+    use AuthorizesRequest;
     private EntregaModel $model;
 
     public function __construct()
@@ -195,6 +198,7 @@ class EnvioDocumentoController extends Controller
         $datos['canal_ingreso'] = $datos['canal_ingreso'] ?? 'Virtual';
         $datos['id_usuario_creador'] = (int) Session::get('usuario_id');
 
+        $datos['comentario_historial'] = "Expediente Registrado por un usuario virtual";
         // E11-4: derivación automática a Mesa de Partes o área elegida.
         $resultado = $this->model->registrarExpediente($datos, $documento, $archivosSubidos);
 
@@ -264,7 +268,7 @@ class EnvioDocumentoController extends Controller
             error_log('E13 envio encolar: ' . $e->getMessage());
         }
 
-        $this->redirect('/entregas/exitoso');
+        $this->redirect('/entregas/exitoso'); // falta corregir
     }
 
     private function validar(array $datos): array
@@ -306,9 +310,7 @@ class EnvioDocumentoController extends Controller
         if (empty($datos['doc_folios']) || !is_numeric($datos['doc_folios']) || (int) $datos['doc_folios'] < 1) {
             $errors['doc_folios'][] = 'Los folios deben ser un número mayor que cero.';
         }
-        if (empty($datos['terminos'])) {
-            $errors['terminos'][] = 'Debe aceptar la declaración jurada.';
-        }
+
         return $errors;
     }
 }
